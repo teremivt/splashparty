@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>スプラッシュパーティー</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  button, select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.5rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  * { box-sizing: border-box; }
+  :root{
+    --bg1:#8fd8f2; --bg2:#e6fbff; --panel:#ffffff; --panel2:#eef9fd;
+    --ink:#0d3550; --sub:#4d7189; --line:#bfe3f2;
+    --accent:#ff5a76; --accent2:#0aa6c2; --gold:#ffb703; --green:#12a150; --red:#e5484d;
+    --deck:#ffe9c9; --deck2:#ffd9a0; --water1:#39c6e8; --water2:#0b7fb8;
+    --shadow:0 8px 26px rgba(9,70,110,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg1:#06283f; --bg2:#0a3a4d; --panel:#0e3249; --panel2:#123e59;
+      --ink:#eaf7ff; --sub:#a9cddd; --line:#1f5878;
+      --deck:#5b4630; --deck2:#4a3826; --water1:#1287b8; --water2:#075a86;
+      --shadow:0 8px 26px rgba(0,0,0,.45);
+    }
+  }
+  body{ margin:0; color:var(--ink); min-height:100vh;
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+    background:linear-gradient(180deg,var(--bg1),var(--bg2) 72%); }
+  .wrap{ max-width:920px; margin:0 auto; padding:12px 12px 44px; }
+  .hidden{ display:none !important; }
+  h1.logo{ margin:4px 0 0; text-align:center; font-size:clamp(27px,8.4vw,54px); font-weight:800; letter-spacing:.01em; line-height:1.15; white-space:nowrap; }
+  h1.logo .a{ color:#ff5a76; } h1.logo .b{ color:#0aa6c2; }
+  .tagline{ text-align:center; color:var(--sub); font-weight:800; margin:2px 0 14px; font-size:15px; }
+  .card{ background:var(--panel); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); padding:16px; margin-bottom:14px; }
+  label.fld{ display:block; font-weight:800; font-size:14px; margin-bottom:6px; }
+  input[type="text"]{ width:100%; padding:11px 12px; font-size:17px; font-family:inherit; font-weight:700;
+    border:2px solid var(--line); border-radius:12px; background:var(--panel2); color:var(--ink); }
+  input[type="text"]:focus{ outline:3px solid rgba(10,166,194,.35); border-color:var(--accent2); }
+  select{ font-family:inherit; font-weight:800; font-size:16px; padding:10px; border-radius:12px;
+    border:2px solid var(--line); background:var(--panel2); color:var(--ink); }
+  .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; font-family:inherit;
+    font-weight:800; font-size:16px; cursor:pointer; border-radius:14px; padding:12px 18px; min-height:52px;
+    background:var(--panel2); color:var(--ink); border:2px solid var(--line); }
+  .btn:active{ transform:scale(.98); }
+  .btn:disabled{ opacity:.45; cursor:default; transform:none; }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.blue{ background:var(--accent2); border-color:var(--accent2); color:#fff; }
+  .btn.big{ width:100%; font-size:19px; min-height:58px; }
+  .btn.danger{ background:transparent; color:var(--red); border-color:var(--red); }
+  .btn.small{ min-height:44px; padding:8px 14px; font-size:15px; }
+  .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .row > .grow{ flex:1; min-width:140px; }
+  .err{ background:#ffe9ec; color:#8f1d2c; border:2px solid #ffb3c0; border-radius:14px; padding:12px 14px; font-weight:800; margin-bottom:14px; line-height:1.6; }
+  .err.info{ background:#e2f6ec; color:#0d5c34; border-color:#9fdcc0; }
+  @media (prefers-color-scheme: dark){ .err{ background:#4d1622; color:#ffc9d4; border-color:#7d2a3d; }
+    .err.info{ background:#123d2a; color:#a9e6c3; border-color:#2a6b47; } }
+  .destroyBox{ margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); }
+  .confirmBox{ margin-top:12px; border:2px solid var(--red); border-radius:14px; padding:14px; }
+  .confirmBox p{ margin:0 0 10px; font-weight:800; line-height:1.6; }
+  .note{ color:var(--sub); font-size:14px; font-weight:700; line-height:1.7; }
+  details.rules summary{ cursor:pointer; font-weight:800; font-size:17px; padding:8px 0; }
+  details.rules .body{ line-height:1.85; font-size:15px; font-weight:600; }
+  details.rules li{ margin-bottom:6px; }
+  .players{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin:12px 0; }
+  .pcard{ background:var(--panel2); border:2px solid var(--line); border-radius:16px; padding:12px; position:relative; }
+  .pcard.turn{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,183,3,.35); }
+  .pcard.out{ opacity:.55; }
+  .pcard .nm{ font-weight:800; font-size:17px; word-break:break-all; }
+  .pcard .meta{ color:var(--sub); font-size:13px; font-weight:800; margin-top:3px; line-height:1.6; }
+  .badge{ display:inline-block; font-size:12px; font-weight:800; padding:2px 9px; border-radius:999px; background:var(--gold); color:#5a3d00; margin-left:6px; vertical-align:2px; }
+  .badge.host{ background:var(--accent2); color:#fff; }
+  .badge.cpu{ background:var(--line); color:var(--ink); }
+  .chipdot{ display:inline-block; width:16px; height:16px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.25); vertical-align:-3px; margin-right:5px; }
+  .secretBox{ display:flex; align-items:center; gap:12px; background:var(--panel2); border:2px dashed var(--accent2);
+    border-radius:16px; padding:12px 14px; margin-bottom:12px; font-weight:800; line-height:1.6; }
+  .secretBox .bigdot{ width:44px; height:44px; border-radius:50%; border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.3);
+    display:grid; place-items:center; color:#fff; font-size:19px; flex:none; text-shadow:0 1px 2px rgba(0,0,0,.45); }
+  .turnBanner{ text-align:center; font-size:clamp(19px,5.4vw,26px); font-weight:800; margin:2px 0 6px; line-height:1.45; }
+  .subBanner{ text-align:center; color:var(--sub); font-weight:800; margin:0 0 10px; line-height:1.65; }
+  .lastMove{ text-align:center; font-weight:800; background:var(--panel2); border:1px solid var(--line);
+    border-radius:12px; padding:9px 12px; margin:0 0 12px; line-height:1.65; }
+  /* ---- プール盤面 ---- */
+  .poolWrap{ position:relative; width:min(560px,94vw); aspect-ratio:1/1; margin:6px auto 4px; }
+  .deck{ position:absolute; inset:0; border-radius:50%;
+    background:repeating-conic-gradient(var(--deck) 0deg 10deg, var(--deck2) 10deg 20deg);
+    border:4px solid rgba(120,80,40,.35); box-shadow:inset 0 0 0 6px rgba(255,255,255,.25), var(--shadow); }
+  .water{ position:absolute; inset:19%; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--water1), var(--water2) 75%);
+    border:4px solid rgba(255,255,255,.65); display:grid; place-items:center; overflow:hidden; }
+  .water .waves{ font-size:clamp(26px,8vw,44px); opacity:.85; text-align:center; line-height:1.25; }
+  .water .poolLabel{ color:#fff; font-weight:800; font-size:clamp(13px,3.6vw,17px); text-shadow:0 1px 3px rgba(0,0,0,.4); text-align:center; padding:0 8px; line-height:1.5; }
+  .spaceDot{ position:absolute; width:14px; height:14px; border-radius:50%; transform:translate(-50%,-50%);
+    background:rgba(255,255,255,.75); border:2px solid rgba(90,60,30,.35); z-index:1; }
+  .spaceDot.dive{ width:34px; height:34px; background:#fff; border:3px solid var(--accent2); display:grid; place-items:center; font-size:17px; z-index:2; }
+  .spaceDot.dest{ width:46px; height:46px; background:rgba(255,183,3,.35); border:3px dashed var(--gold); z-index:1; }
+  .diveLabel{ position:absolute; transform:translate(-50%,0); z-index:2; background:var(--accent2); color:#fff;
+    font-size:12px; font-weight:800; padding:2px 9px; border-radius:999px; white-space:nowrap; }
+  .piece{ position:absolute; z-index:3; width:clamp(38px,11vw,52px); height:clamp(38px,11vw,52px);
+    transform:translate(-50%,-50%); border-radius:50%; border:3px solid #fff; cursor:pointer;
+    box-shadow:0 3px 9px rgba(0,0,0,.35); color:#fff; font-family:inherit; padding:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.05;
+    text-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .piece .k{ font-size:clamp(15px,4.4vw,20px); font-weight:800; }
+  .piece .v{ font-size:clamp(11px,3.2vw,14px); font-weight:800; background:rgba(255,255,255,.92); color:#0d3550;
+    border-radius:999px; min-width:18px; padding:0 4px; text-shadow:none; margin-top:1px; }
+  .piece .v.unknown{ background:rgba(0,0,0,.28); color:#fff; }
+  .piece.pickable{ animation:pulse 1.1s ease-in-out infinite; }
+  .piece.selected{ outline:4px solid var(--gold); z-index:5; }
+  .piece.lastMoved{ filter:grayscale(.45); }
+  .piece:disabled{ cursor:default; }
+  @keyframes pulse{ 0%,100%{ box-shadow:0 3px 9px rgba(0,0,0,.35), 0 0 0 0 rgba(255,183,3,.75);} 50%{ box-shadow:0 3px 9px rgba(0,0,0,.35), 0 0 0 9px rgba(255,183,3,0);} }
+  @media (prefers-reduced-motion: reduce){ .piece.pickable{ animation:none; outline:3px solid var(--gold);} }
+  .legend{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:10px 0 2px; }
+  .legend span{ font-weight:800; font-size:14px; background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:5px 12px; }
+  .legend span.gone{ opacity:.45; text-decoration:line-through; }
+  .actionBox{ margin-top:14px; }
+  .dirGrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:480px){ .dirGrid{ grid-template-columns:1fr; } }
+  .dirBtn{ flex-direction:column; gap:3px; padding:14px 10px; line-height:1.5; }
+  .dirBtn .t{ font-size:19px; }
+  .dirBtn .d{ font-size:14px; font-weight:700; opacity:.92; }
+  .pickGrid{ display:flex; flex-wrap:wrap; gap:9px; margin:8px 0 14px; }
+  .pickBtn{ min-height:48px; padding:9px 16px; border-radius:999px; }
+  .pickBtn.sel{ background:var(--gold); border-color:var(--gold); color:#5a3d00; }
+  .pickBtn .chipdot{ margin-right:2px; }
+  /* ---- 結果カットイン ---- */
+  .overlay{ position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:16px;
+    background:rgba(4,40,64,.62); overflow:auto; }
+  .resultCard{ width:min(560px,100%); background:var(--panel); border-radius:24px; padding:26px 20px 20px;
+    text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.4); border:5px solid var(--accent2); }
+  .resultCard.good{ border-color:var(--green); }
+  .resultCard.bad{ border-color:var(--red); }
+  .resultCard.gold{ border-color:var(--gold); }
+  .resultEmoji{ font-size:58px; line-height:1.15; }
+  .resultTitle{ font-size:clamp(28px,8vw,42px); font-weight:800; margin:4px 0 10px; line-height:1.3; }
+  .resultTitle.good{ color:var(--green); } .resultTitle.bad{ color:var(--red); } .resultTitle.gold{ color:#c07f00; }
+  @media (prefers-color-scheme: dark){ .resultTitle.gold{ color:var(--gold); } }
+  .resultLines{ font-size:17px; font-weight:700; line-height:1.85; margin-bottom:16px; }
+  .vsGrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 16px; }
+  .vsCell{ background:var(--panel2); border:2px solid var(--line); border-radius:16px; padding:12px 8px; font-weight:800; line-height:1.6; }
+  .vsCell .lab{ color:var(--sub); font-size:13px; }
+  .vsCell .val{ font-size:21px; }
+  /* ---- チャット ---- */
+  .chatLog{ max-height:220px; overflow:auto; display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+  .chatLog .m{ font-weight:600; line-height:1.55; font-size:15px; word-break:break-word; }
+  .chatLog .m.sys{ color:var(--sub); font-weight:800; font-size:14px; }
+  .chatLog .who{ font-weight:800; }
+  .taunts{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .taunts button{ font-family:inherit; font-weight:800; font-size:14px; min-height:40px; padding:7px 13px;
+    border-radius:999px; border:2px solid var(--line); background:var(--panel2); color:var(--ink); cursor:pointer; }
+  .foot{ text-align:center; color:var(--sub); font-size:13px; font-weight:700; line-height:1.8; margin-top:6px; }
+  .connBanner{ position:sticky; top:8px; z-index:40; }
+</style>
+<style>::placeholder{opacity:.2}</style></head>
+<body>
+<div class="wrap">
+  <h1 class="logo"><span class="a">スプラッシュ</span><span class="b">パーティー</span></h1>
+  <p class="tagline">🏊 自分の色はヒミツ！ みんなをプールに突き落とそう</p>
+
+  <div class="err connBanner hidden" id="connBanner">
+    <span id="connBannerMsg"></span><br>
+    <button class="btn small" id="btnResetEntry" type="button" style="margin-top:8px">最初に戻る</button>
+  </div>
+
+  <!-- 入室画面 -->
+  <section id="entry">
+    <div class="err hidden" id="errBox"></div>
+    <div class="card">
+      <label class="fld" for="playerName">名前</label>
+      <input type="text" id="playerName" maxlength="12" placeholder="例：てれみ" autocomplete="off">
+      <p class="note">部屋は1つだけ。名前を入れて入室するだけで、最初の人が部屋の主、あとから来た人は自動で同じ部屋に入るよ（招待コードなし）。2〜6人。</p>
+      <button class="btn primary big" id="btnEnter" type="button">入室する</button>
+      <div class="row" style="margin-top:14px">
+        <select id="soloCpuCount" aria-label="CPUの人数">
+          <option value="1">CPU 1人（2人対戦）</option>
+          <option value="2">CPU 2人（3人対戦）</option>
+          <option value="3" selected>CPU 3人（4人対戦）</option>
+          <option value="4">CPU 4人（5人対戦）</option>
+          <option value="5">CPU 5人（6人対戦）</option>
+        </select>
+        <button class="btn blue grow" id="btnSolo" type="button">CPUと練習する</button>
+      </div>
+      <div class="destroyBox">
+        <button class="btn danger big" id="btnDestroy" type="button">部屋を壊す</button>
+        <div class="confirmBox hidden" id="destroyConfirm">
+          <p>今ある部屋を解散して、全員を最初の画面に戻すよ。本当に壊す？</p>
+          <div class="row">
+            <button class="btn danger grow" id="btnDestroyYes" type="button">部屋を壊す</button>
+            <button class="btn grow" id="btnDestroyNo" type="button">やめる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <details class="rules" open>
+        <summary>📖 ルール</summary>
+        <div class="body" id="rulesBody"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ロビー -->
+  <section id="lobby" class="hidden">
+    <div class="card">
+      <div class="turnBanner">🏖️ ロビー</div>
+      <p class="subBanner" id="lobbyNote"></p>
+      <div class="players" id="lobbyPlayers"></div>
+      <div class="row" id="lobbyHostBtns">
+        <button class="btn small" id="btnAddCpu" type="button">CPUを足す</button>
+        <button class="btn small" id="btnRemoveCpu" type="button">CPUを減らす</button>
+      </div>
+      <button class="btn primary big" id="btnStart" type="button" style="margin-top:12px">ゲーム開始！</button>
+      <button class="btn big" id="btnLeaveLobby" type="button" style="margin-top:10px">部屋を出る</button>
+    </div>
+    <div class="card">
+      <details class="rules">
+        <summary>📖 ルール</summary>
+        <div class="body" id="rulesBody2"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ゲーム -->
+  <section id="game" class="hidden">
+    <div class="secretBox hidden" id="secretBox"></div>
+    <div class="card">
+      <div class="turnBanner" id="turnBanner"></div>
+      <p class="subBanner" id="subBanner"></p>
+      <p class="lastMove hidden" id="lastMove"></p>
+      <div class="poolWrap" id="poolWrap">
+        <div class="deck"></div>
+        <div class="water"><div><div class="waves">🌊💦🌊</div><div class="poolLabel" id="poolLabel">プール</div></div></div>
+        <div id="boardLayer"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="actionBox" id="actionBox"></div>
+    </div>
+    <div class="card">
+      <div class="players" id="gamePlayers" style="margin:0"></div>
+    </div>
+    <div class="row">
+      <button class="btn grow" id="btnRematch" type="button">もう一回遊ぶ</button>
+      <button class="btn grow" id="btnToLobby" type="button">ロビーに戻る</button>
+      <button class="btn grow" id="btnLeaveGame" type="button">部屋を出る</button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <details class="rules">
+        <summary>📖 ルール</summary>
+        <div class="body" id="rulesBody3"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- チャット -->
+  <section id="chatBox" class="hidden">
+    <div class="card">
+      <div class="chatLog" id="chatLog"></div>
+      <div class="taunts" id="taunts"></div>
+      <div class="row">
+        <input type="text" id="chatInput" class="grow" maxlength="80" placeholder="チャット…" autocomplete="off" style="width:auto">
+        <button class="btn blue" id="btnChat" type="button">送る</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">スプラッシュパーティー（Splash Party）／ Heinz Meister 作「Ab in den Pool!」のリメイク版を友達と遊べるようにしたもの<br>
+  部屋は1つだけ。部屋の主が退出すると部屋は解散し、次に入った人が新しい主になるよ</p>
+</div>
+
+<!-- 結果カットイン -->
+<div class="overlay hidden" id="resultOverlay">
+  <div class="resultCard" id="resultCard">
+    <div class="resultEmoji" id="resultEmoji">💦</div>
+    <div class="resultTitle" id="resultTitle"></div>
+    <div class="vsGrid hidden" id="resultVs"></div>
+    <div class="resultLines" id="resultLines"></div>
+    <button class="btn primary big" id="btnResultNext" type="button">次の番へ</button>
+    <p class="note" id="resultWait" style="margin:10px 0 0"></p>
+  </div>
+</div>
+<script>
+"use strict";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>\"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+/* 部屋はゲームごとに1つだけ。固定IDを取りに行き、取れた人が部屋の主（ホスト）、
+   取れなかった人は既にある部屋へゲストとして自動参加する。招待コードは使わない。 */
+var ROOM_ID = "nanba-splash-party-room-v1";
+var CLIENT_KEY = "splash-party-clientId";
+function getClientId(){
+  try{
+    var id = localStorage.getItem(CLIENT_KEY);
+    if(!id){
+      id = "c-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,12)
+         + Math.random().toString(36).slice(2,12);
+      localStorage.setItem(CLIENT_KEY, id);
+    }
+    return id;
+  }catch(e){
+    if(!getClientId._tmp) getClientId._tmp = "c-tmp-" + Math.random().toString(36).slice(2,14);
+    return getClientId._tmp;
+  }
+}
+var COLORS = [
+  {name:"赤",   kanji:"赤", hex:"#e5484d"},
+  {name:"青",   kanji:"青", hex:"#2f7de1"},
+  {name:"黄",   kanji:"黄", hex:"#f2a007"},
+  {name:"緑",   kanji:"緑", hex:"#2ea86a"},
+  {name:"紫",   kanji:"紫", hex:"#8b5cf6"},
+  {name:"橙",   kanji:"橙", hex:"#f97316"}
+];
+var CPU_NAMES = ["CPU・ぷかぷか","CPU・ばしゃばしゃ","CPU・うきわ","CPU・ゴーグル","CPU・ビーチボール"];
+var SPACES = 18, DIVE_POS = 0;
+
+var RULES_HTML =
+  "<ul>" +
+  "<li><b>2〜6人。</b>6色のコマ各3個（計18個）がプールサイドの18マスの輪にランダムに並ぶ。上の1マスは<b>飛び込み台</b>。</li>" +
+  "<li>各自、<b>自分の担当色を秘密に1枚</b>引く。他の人には見せない。人数が6未満なら、余った色は誰のものでもない（コマは盤上に残る）。</li>" +
+  "<li>コマの裏には<b>1〜3の数字</b>（各色1・2・3が1個ずつ）。</li>" +
+  "<li><b>手番：</b>好きなコマを1つ選んで裏の数字を全員に公開し、その数字分だけ<b>左右どちらか好きな方向</b>へ動かす。移動先に他のコマがいれば、そのコマを<b>プールに突き落とす</b>💦 直前の人が動かしたコマは選べない。</li>" +
+  "<li>自分の色のコマが<b>3個とも落ちたら</b>、色を公開して<b>脱落</b>。</li>" +
+  "<li>移動で<b>飛び込み台を通過するか止まったら推理チャンス</b>（任意）：誰か1人の色を宣言できる。<b>当たれば</b>その人が色を公開し、自分のコマ全部をプールへ落として脱落。<b>外れたら</b>宣言した人が色を公開し、コマ全部を落として脱落。</li>" +
+  "<li><b>終了：</b>残りの色が<b>2色</b>になった瞬間（2人プレイ時は<b>3色</b>）、飛び込み台に一番近いコマの色のプレイヤーが勝ち。同距離ならそのコマの数字が大きい方、同じなら引き分け。生き残りが1人だけになっても勝ち。</li>" +
+  "<li>自分の色のコマを落とさないようにしつつ、担当色を悟られないように動くのがコツ。あえて自分のコマを動かすハッタリも有効！</li>" +
+  "</ul>";
+["rulesBody","rulesBody2","rulesBody3"].forEach(function(id){ $(id).innerHTML = RULES_HTML; });
+
+var me = { id:null, name:"スイマー", isHost:false, solo:false, clientId:getClientId() };
+var S = null;              /* 共有状態（秘密の担当色・未公開の数字は含めない） */
+var peer = null, conns = {}, hostConn = null;
+var clientIds = {};        /* ホストだけ: peerId -> clientId（重複入室の監視用。同期しない） */
+var seatClientIds = {};    /* ホストだけ: playerId -> clientId（切断後の席復帰用。同期しない） */
+var watchdog = null;
+var hostSecrets = null;    /* ホストだけ: {colors:{playerId:colorIdx}, vals:{pieceId:1..3}} */
+var mySecretColor = null;  /* 自分の担当色（本人だけ） */
+var cpuTimer = null;
+var guessSel = { targetId:null, colorIdx:null }; /* 推理UIの選択（自分の画面だけ） */
+
+function newState(){
+  return { started:false, phase:"lobby", players:[], pieces:[], turnIdx:0,
+    playerCount:0, selected:null, lastMovedId:null, lastMove:"",
+    result:null, winnerIds:[], draw:false, endReason:"", chat:[], serial:0 };
+}
+function mkPlayer(id,name,host,bot){
+  return { id:id, name:name, host:!!host, bot:!!bot, alive:true, revealedColor:null, disconnected:false };
+}
+function playerById(id){ return S ? S.players.filter(function(p){return p.id===id;})[0] : null; }
+function turnPlayer(){ return S && S.players[S.turnIdx]; }
+function pieceById(id){ return S ? S.pieces.filter(function(p){return p.id===id;})[0] : null; }
+function alivePieces(){ return S.pieces.filter(function(p){return p.alive;}); }
+function colorAliveCount(c){ return S.pieces.filter(function(p){return p.alive && p.colorIdx===c;}).length; }
+function remainingColors(){ var r=[]; for(var c=0;c<6;c++) if(colorAliveCount(c)>0) r.push(c); return r; }
+function sysMsg(text){ S.chat.push({sys:true,text:text}); if(S.chat.length>90) S.chat=S.chat.slice(-90); }
+function chatMsg(p,text){ S.chat.push({name:p.name,text:text}); if(S.chat.length>90) S.chat=S.chat.slice(-90); }
+function distToDive(pos){ var d=Math.abs(pos-DIVE_POS); return Math.min(d, SPACES-d); }
+
+function intIn(v,min,max,fb){ var n=Math.floor(Number(v)); return isFinite(n)&&n>=min&&n<=max?n:fb; }
+function sanitizeState(st){
+  if(!st || typeof st!=="object") return st;
+  st.started = !!st.started;
+  if(["lobby","pick","move","guess","result","finished"].indexOf(st.phase)<0) st.phase="lobby";
+  st.turnIdx = intIn(st.turnIdx,0,5,0);
+  st.playerCount = intIn(st.playerCount,0,6,0);
+  st.serial = intIn(st.serial,0,1000000000,0);
+  st.lastMove = String(st.lastMove||"").slice(0,300);
+  st.endReason = String(st.endReason||"").slice(0,300);
+  st.draw = !!st.draw;
+  st.winnerIds = (Array.isArray(st.winnerIds)?st.winnerIds:[]).slice(0,6).map(String);
+  st.lastMovedId = st.lastMovedId==null?null:String(st.lastMovedId);
+  st.players = (Array.isArray(st.players)?st.players:[]).slice(0,6).map(function(p){
+    p=(p&&typeof p==="object")?p:{};
+    return { id:String(p.id||""), name:String(p.name||"スイマー").slice(0,24), host:!!p.host, bot:!!p.bot,
+      alive:p.alive!==false, disconnected:!!p.disconnected,
+      revealedColor:(p.revealedColor==null?null:intIn(p.revealedColor,0,5,null)) };
+  });
+  if(st.turnIdx>=st.players.length) st.turnIdx=0;
+  st.pieces = (Array.isArray(st.pieces)?st.pieces:[]).slice(0,18).map(function(p){
+    p=(p&&typeof p==="object")?p:{};
+    var revealed = !!p.revealed;
+    return { id:String(p.id||""), colorIdx:intIn(p.colorIdx,0,5,0),
+      pos:(p.pos==null?null:intIn(p.pos,0,SPACES-1,null)), alive:!!p.alive,
+      revealed:revealed, val:(revealed?intIn(p.val,1,3,null):null) };
+  });
+  if(st.selected && typeof st.selected==="object"){
+    st.selected = { pieceId:String(st.selected.pieceId||""), colorIdx:intIn(st.selected.colorIdx,0,5,0),
+      val:intIn(st.selected.val,1,3,1), fromPos:intIn(st.selected.fromPos,0,SPACES-1,0) };
+  } else st.selected=null;
+  if(st.result && typeof st.result==="object"){
+    var r=st.result;
+    st.result = { kind:String(r.kind||"").slice(0,20), emoji:String(r.emoji||"💦").slice(0,8),
+      title:String(r.title||"").slice(0,80), tone:["good","bad","gold",""].indexOf(r.tone)>=0?r.tone:"",
+      lines:(Array.isArray(r.lines)?r.lines:[]).slice(0,6).map(function(x){return String(x).slice(0,200);}),
+      vs:(Array.isArray(r.vs)?r.vs:[]).slice(0,4).map(function(v){ v=(v&&typeof v==="object")?v:{};
+        return {lab:String(v.lab||"").slice(0,40), val:String(v.val||"").slice(0,60)}; }),
+      actorId:r.actorId==null?null:String(r.actorId),
+      pending:["guess","next","finished"].indexOf(r.pending)>=0?r.pending:"next",
+      nextLabel:String(r.nextLabel||"次の番へ").slice(0,30) };
+  } else st.result=null;
+  st.chat = (Array.isArray(st.chat)?st.chat:[]).slice(-90).map(function(m){
+    m=(m&&typeof m==="object")?m:{};
+    return m.sys ? {sys:true,text:String(m.text||"").slice(0,300)}
+                 : {name:String(m.name||"").slice(0,24), text:String(m.text||"").slice(0,200)};
+  });
+  return st;
+}
+
+/* ================= ホスト側ゲームロジック ================= */
+function broadcast(){
+  if(!me.isHost || !S) return;
+  var data = {type:"state", state:JSON.parse(JSON.stringify(S))};
+  Object.keys(conns).forEach(function(id){ try{ conns[id].send(data); }catch(e){} });
+  render();
+}
+function sendSecretTo(playerId){
+  if(!hostSecrets) return;
+  var c = hostSecrets.colors[playerId];
+  if(c==null) return;
+  if(playerId===me.id){ mySecretColor=c; }
+  else if(conns[playerId]){ try{ conns[playerId].send({type:"secret", colorIdx:c}); }catch(e){} }
+}
+function addBot(){
+  if(S.players.length>=6) return false;
+  var used = S.players.map(function(p){return p.name;});
+  var name = CPU_NAMES.filter(function(n){return used.indexOf(n)<0;})[0] || ("CPU"+S.players.length);
+  S.players.push(mkPlayer("bot-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*1e6), name, false, true));
+  return true;
+}
+function startGame(){
+  var n = S.players.length;
+  if(n<2) return;
+  S.started = true; S.playerCount = n;
+  S.winnerIds=[]; S.draw=false; S.endReason=""; S.result=null; S.selected=null;
+  S.lastMovedId=null; S.lastMove="";
+  S.players.forEach(function(p){ p.alive=true; p.revealedColor=null; });
+  /* 担当色を秘密に配る（共有状態には入れない） */
+  var colorDeck = shuffle([0,1,2,3,4,5]);
+  hostSecrets = { colors:{}, vals:{} };
+  S.players.forEach(function(p,i){ hostSecrets.colors[p.id]=colorDeck[i]; });
+  /* コマ18個をランダム配置。IDは並び順で付け直すので数字はIDから分からない */
+  var pieces=[];
+  for(var c=0;c<6;c++) for(var v=1;v<=3;v++) pieces.push({colorIdx:c,val:v});
+  pieces = shuffle(pieces);
+  var positions = shuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]);
+  S.pieces = pieces.map(function(p,i){
+    var id="p"+i;
+    hostSecrets.vals[id]=p.val;
+    return { id:id, colorIdx:p.colorIdx, pos:positions[i], alive:true, revealed:false, val:null };
+  });
+  S.turnIdx = Math.floor(Math.random()*n);
+  S.phase = "pick";
+  sysMsg("ゲーム開始！ "+n+"人対戦。各自の担当色は秘密だよ。最初の番は "+turnPlayer().name+"。");
+  S.players.forEach(function(p){ if(!p.bot) sendSecretTo(p.id); });
+}
+function ownerOfColor(c){
+  if(!hostSecrets) return null;
+  var ids=Object.keys(hostSecrets.colors);
+  for(var i=0;i<ids.length;i++) if(hostSecrets.colors[ids[i]]===c) return playerById(ids[i]);
+  return null;
+}
+function eliminatePlayer(p){
+  p.alive=false;
+  p.revealedColor = hostSecrets.colors[p.id];
+  S.pieces.forEach(function(pc){ if(pc.colorIdx===p.revealedColor){ pc.alive=false; pc.pos=null; } });
+}
+/* 終了判定。終わっていれば winnerIds/draw/endReason を入れて true */
+function checkEnd(){
+  var alive = S.players.filter(function(p){return p.alive;});
+  if(alive.length===1){
+    S.winnerIds=[alive[0].id]; S.draw=false;
+    S.endReason="生き残りは "+alive[0].name+" だけ！";
+    revealAll(); return true;
+  }
+  if(alive.length===0){
+    S.winnerIds=[]; S.draw=true; S.endReason="全員プールに落ちてしまった…";
+    revealAll(); return true;
+  }
+  var threshold = S.playerCount===2 ? 3 : 2;
+  var rem = remainingColors();
+  if(rem.length<=threshold){
+    /* 生き残り各自の、飛び込み台に一番近いコマで比べる */
+    var rows = alive.map(function(p){
+      var c=hostSecrets.colors[p.id];
+      var best=null;
+      S.pieces.forEach(function(pc){
+        if(pc.alive && pc.colorIdx===c){
+          var d=distToDive(pc.pos), v=hostSecrets.vals[pc.id];
+          if(!best || d<best.d || (d===best.d && v>best.v)) best={d:d,v:v,pos:pc.pos};
+        }
+      });
+      return {p:p,colorIdx:c,best:best};
+    }).filter(function(r){return r.best;});
+    rows.sort(function(a,b){ return a.best.d-b.best.d || b.best.v-a.best.v; });
+    S._endRows = rows.map(function(r){
+      return {name:r.p.name,colorIdx:r.colorIdx,d:r.best.d,v:r.best.v};
+    });
+    if(rows.length>=2 && rows[0].best.d===rows[1].best.d && rows[0].best.v===rows[1].best.v){
+      S.winnerIds=[rows[0].p.id,rows[1].p.id]; S.draw=true;
+      S.endReason="残り"+rem.length+"色！ 飛び込み台までの距離も数字も同じで引き分け。";
+    } else if(rows.length){
+      S.winnerIds=[rows[0].p.id]; S.draw=false;
+      S.endReason="残り"+rem.length+"色！ 飛び込み台に一番近いのは "+rows[0].p.name+"（"+COLORS[rows[0].colorIdx].name+"）だった。";
+    }
+    revealAll(); return true;
+  }
+  return false;
+}
+function revealAll(){
+  S.players.forEach(function(p){ if(hostSecrets && hostSecrets.colors[p.id]!=null) p.revealedColor=hostSecrets.colors[p.id]; });
+  S.pieces.forEach(function(pc){ pc.revealed=true; pc.val=hostSecrets?hostSecrets.vals[pc.id]:pc.val; });
+}
+function endResult(actor, extraLines){
+  var rows=S._endRows||[]; delete S._endRows;
+  var vs=rows.map(function(r){
+    return {lab:r.name+"（"+COLORS[r.colorIdx].name+"）", val:"距離 "+r.d+"・数字 "+r.v};
+  });
+  var title, emoji, tone;
+  if(S.draw && S.winnerIds.length){ title="引き分け！"; emoji="🤝"; tone="gold"; }
+  else if(S.draw){ title="全員ずぶ濡れ…"; emoji="💦"; tone="bad"; }
+  else {
+    var w=playerById(S.winnerIds[0]);
+    title=(w?w.name:"")+" の勝ち！"; emoji="🏆"; tone="gold";
+  }
+  return { kind:"win", emoji:emoji, title:title, tone:tone,
+    lines:(extraLines||[]).concat([S.endReason]),
+    vs:vs, actorId:actor?actor.id:null, pending:"finished", nextLabel:"結果を見る" };
+}
+function advanceTurn(fromIdx){
+  var n=S.players.length;
+  for(var i=1;i<=n;i++){
+    var idx=(fromIdx+i)%n;
+    if(S.players[idx].alive){ S.turnIdx=idx; break; }
+  }
+  S.selected=null; S.phase="pick";
+  guessSel={targetId:null,colorIdx:null};
+}
+function doPick(actor, pieceId){
+  var pc=pieceById(pieceId);
+  if(!pc || !pc.alive) return;
+  var others=alivePieces().filter(function(p){return p.id!==S.lastMovedId;});
+  if(pc.id===S.lastMovedId && others.length) return; /* 直前に動いたコマは選べない */
+  pc.revealed=true; pc.val=hostSecrets.vals[pc.id];
+  S.selected={pieceId:pc.id,colorIdx:pc.colorIdx,val:pc.val,fromPos:pc.pos};
+  S.phase="move";
+  S.lastMove=actor.name+" は "+COLORS[pc.colorIdx].name+"のコマを選んだ。裏の数字は "+pc.val+"！ どちらへ動かす？";
+  sysMsg(S.lastMove);
+}
+function moveDest(fromPos,val,dir){ return ((fromPos+dir*val)%SPACES+SPACES)%SPACES; }
+function crossesDive(fromPos,val,dir){
+  for(var i=1;i<=val;i++){ if(((fromPos+dir*i)%SPACES+SPACES)%SPACES===DIVE_POS) return true; }
+  return false;
+}
+function doMove(actor, dir){
+  if(dir!==1 && dir!==-1) return;
+  var sel=S.selected, pc=pieceById(sel.pieceId);
+  if(!pc || !pc.alive) return;
+  var dest=moveDest(sel.fromPos,sel.val,dir);
+  var crossed=crossesDive(sel.fromPos,sel.val,dir);
+  var victim=S.pieces.filter(function(p){return p.alive && p.pos===dest && p.id!==pc.id;})[0] || null;
+  pc.pos=dest;
+  S.lastMovedId=pc.id;
+  var dirName = dir===1 ? "時計回り" : "反時計回り";
+  var lines=[];
+  var knockedColor=null, eliminated=null;
+  if(victim){
+    victim.alive=false; victim.pos=null;
+    knockedColor=victim.colorIdx;
+    lines.push(COLORS[sel.colorIdx].name+"のコマ（数字"+sel.val+"）が"+dirName+"に "+sel.val+" マス進んで、"+
+      COLORS[knockedColor].name+"のコマをプールに突き落とした！💦");
+    if(colorAliveCount(knockedColor)===0){
+      var owner=ownerOfColor(knockedColor);
+      if(owner && owner.alive){
+        eliminatePlayer(owner); eliminated=owner;
+        lines.push(COLORS[knockedColor].name+"のコマが全部落ちた。担当は "+owner.name+" だった！ "+owner.name+" は脱落。");
+      } else {
+        lines.push(COLORS[knockedColor].name+"のコマが全部プールへ。"+COLORS[knockedColor].name+"は誰の色でもなかった。");
+      }
+    } else {
+      lines.push(COLORS[knockedColor].name+"のコマは残り "+colorAliveCount(knockedColor)+" 個。");
+    }
+  }
+  S.lastMove=actor.name+" は "+COLORS[sel.colorIdx].name+"のコマ（数字"+sel.val+"）を"+dirName+"に "+sel.val+" マス動かした。"+
+    (victim?COLORS[knockedColor].name+"のコマを突き落とした！💦":"誰も落ちなかった。")+
+    (crossed?" 飛び込み台を通ったので推理チャンス！":"");
+  sysMsg(S.lastMove);
+  if(eliminated) sysMsg(eliminated.name+"（"+COLORS[knockedColor].name+"）が脱落した。");
+  S.selected=null;
+  if(checkEnd()){
+    S.phase="result"; S.result=endResult(actor, lines); return;
+  }
+  if(victim){
+    S.phase="result";
+    S.result={ kind:eliminated?"elim":"knock", emoji:eliminated?"😱":"💦",
+      title:eliminated?eliminated.name+" 脱落！":COLORS[knockedColor].name+"のコマが落ちた！",
+      tone:eliminated?"bad":"", lines:lines, vs:[
+        {lab:"動かしたコマ", val:COLORS[sel.colorIdx].name+"・数字"+sel.val},
+        {lab:"落ちたコマ", val:COLORS[knockedColor].name+"・残り"+colorAliveCount(knockedColor)+"個"}
+      ], actorId:actor.id, pending:crossed?"guess":"next",
+      nextLabel:crossed?"推理チャンスへ":"次の番へ" };
+    return;
+  }
+  if(crossed){ S.phase="guess"; guessSel={targetId:null,colorIdx:null}; return; }
+  advanceTurn(S.turnIdx);
+}
+function doGuess(actor, targetId, colorIdx){
+  var target=playerById(targetId);
+  if(!target || !target.alive || target.id===actor.id) return;
+  if(colorIdx<0||colorIdx>5) return;
+  if(hostSecrets.colors[actor.id]===colorIdx) return; /* 自分の色は宣言できない */
+  var hit = hostSecrets.colors[target.id]===colorIdx;
+  var lines=[""+actor.name+" の宣言：「"+target.name+" は "+COLORS[colorIdx].name+"！」"];
+  var loser;
+  if(hit){
+    lines.push("🎯 大当たり！ "+target.name+" の担当は本当に "+COLORS[colorIdx].name+" だった。");
+    lines.push(target.name+" は自分のコマ全部をプールへ落として脱落。");
+    eliminatePlayer(target); loser=target;
+  } else {
+    var actorColor=hostSecrets.colors[actor.id];
+    lines.push("❌ 外れ！ "+target.name+" は "+COLORS[colorIdx].name+" じゃなかった。");
+    lines.push("宣言した "+actor.name+" の担当は "+COLORS[actorColor].name+"。コマ全部を落として脱落…。");
+    eliminatePlayer(actor); loser=actor;
+  }
+  S.lastMove=lines.join(" ");
+  sysMsg(S.lastMove);
+  if(checkEnd()){
+    S.phase="result"; S.result=endResult(actor, lines); return;
+  }
+  S.phase="result";
+  S.result={ kind:hit?"guessHit":"guessMiss", emoji:hit?"🎯":"😱",
+    title:hit?"推理成功！ "+target.name+" 脱落":"推理失敗… "+actor.name+" 脱落",
+    tone:hit?"good":"bad", lines:lines, vs:[
+      {lab:"宣言", val:target.name+" は "+COLORS[colorIdx].name},
+      {lab:"結果", val:hit?"大当たり🎯":"外れ❌"}
+    ], actorId:actor.id, pending:"next", nextLabel:"次の番へ" };
+}
+function doSkipGuess(actor){
+  S.lastMove=actor.name+" は推理を見送った。";
+  sysMsg(S.lastMove);
+  advanceTurn(S.turnIdx);
+}
+function doNextResult(actor){
+  if(!S.result) return;
+  var pending=S.result.pending;
+  S.result=null;
+  if(pending==="guess"){ S.phase="guess"; guessSel={targetId:null,colorIdx:null}; }
+  else if(pending==="finished"){ S.phase="finished"; S.selected=null; }
+  else advanceTurn(S.turnIdx);
+}
+function hostAction(actorId, action){
+  if(!me.isHost || !S || !action) return;
+  var actor=playerById(actorId);
+  if(!actor) return;
+  var kind=action.kind;
+  if(kind==="chat"){
+    var text=String(action.text||"").trim().slice(0,80);
+    if(text) chatMsg(actor,text);
+  }
+  else if(kind==="addCpu"){ if(actor.host && !S.started && addBot()) sysMsg("CPUが参加した。"); }
+  else if(kind==="removeCpu"){
+    if(actor.host && !S.started){
+      for(var i=S.players.length-1;i>=0;i--) if(S.players[i].bot){ S.players.splice(i,1); break; }
+    }
+  }
+  else if(kind==="start"){ if(actor.host && !S.started && S.players.length>=2) startGame(); }
+  else if(kind==="rematch"){ if(actor.host && S.phase==="finished") startGame(); }
+  else if(kind==="toLobby"){
+    if(actor.host && S.phase==="finished"){
+      S.started=false; S.phase="lobby"; S.pieces=[]; S.result=null; S.selected=null;
+      S.winnerIds=[]; S.draw=false; S.endReason=""; S.lastMove=""; hostSecrets=null; mySecretColor=null;
+      S.players.forEach(function(p){ p.alive=true; p.revealedColor=null; });
+      sysMsg("ロビーに戻った。");
+    }
+  }
+  else if(kind==="pick"){ if(S.phase==="pick" && turnPlayer() && turnPlayer().id===actorId) doPick(actor, String(action.pieceId||"")); }
+  else if(kind==="move"){ if(S.phase==="move" && turnPlayer() && turnPlayer().id===actorId) doMove(actor, action.dir===1?1:-1); }
+  else if(kind==="guess"){ if(S.phase==="guess" && turnPlayer() && turnPlayer().id===actorId) doGuess(actor, String(action.targetId||""), intIn(action.colorIdx,0,5,-1)); }
+  else if(kind==="skipGuess"){ if(S.phase==="guess" && turnPlayer() && turnPlayer().id===actorId) doSkipGuess(actor); }
+  else if(kind==="nextResult"){
+    if(S.phase==="result" && S.result && (S.result.actorId===actorId || actor.host)) doNextResult(actor);
+  }
+  else return;
+  S.serial++; broadcast(); maybeCpu();
+}
+function sendAction(action){
+  if(me.isHost){ hostAction(me.id, action); }
+  else if(hostConn){ try{ hostConn.send({type:"action", action:action}); }catch(e){} }
+}
+
+/* ================= CPU ================= */
+/* CPUは自分の担当色と公開情報（公開済みの数字・盤面）だけを使う。他人の色は見ない。 */
+function cpuKnownVals(colorIdx){
+  /* その色でまだ公開されていない数字の候補（各色1・2・3が1個ずつ、という公開ルールから） */
+  var shown=S.pieces.filter(function(p){return p.colorIdx===colorIdx && p.revealed;})
+    .map(function(p){return hostSecrets.vals[p.id];});
+  return [1,2,3].filter(function(v){return shown.indexOf(v)<0;});
+}
+function cpuMoveScore(cpu, pc, val, dir){
+  var myColor=hostSecrets.colors[cpu.id];
+  var dest=moveDest(pc.pos,val,dir);
+  var victim=S.pieces.filter(function(p){return p.alive && p.pos===dest && p.id!==pc.id;})[0];
+  var score=Math.random()*6;
+  if(victim){
+    if(victim.colorIdx===myColor) score-=120;
+    else{
+      score+=34;
+      if(colorAliveCount(victim.colorIdx)===1) score+=26; /* その色を消せる */
+    }
+  }
+  if(pc.colorIdx===myColor) score+=4 - distToDive(dest)*1.2; /* 自分のコマは飛び込み台近くが有利 */
+  else score+=distToDive(dest)*0.4;
+  if(crossesDive(pc.pos,val,dir)) score+=7; /* 推理チャンス */
+  return score;
+}
+function cpuPickChoice(cpu){
+  var cands=alivePieces().filter(function(p){return p.id!==S.lastMovedId;});
+  if(!cands.length) cands=alivePieces();
+  var best=null,bestScore=-1e9;
+  cands.forEach(function(pc){
+    var vals=pc.revealed?[hostSecrets.vals[pc.id]]:cpuKnownVals(pc.colorIdx);
+    if(!vals.length) vals=[2];
+    /* 数字が分からないコマは、どの数字でも最悪の結果を避けられるかで評価 */
+    var worst=1e9, sum=0;
+    vals.forEach(function(v){
+      var s=Math.max(cpuMoveScore(cpu,pc,v,1),cpuMoveScore(cpu,pc,v,-1));
+      worst=Math.min(worst,s); sum+=s;
+    });
+    var score=(pc.revealed?sum/vals.length:worst*0.7+(sum/vals.length)*0.3)+Math.random()*10;
+    if(score>bestScore){ bestScore=score; best=pc; }
+  });
+  return best;
+}
+function cpuDirChoice(cpu){
+  var sel=S.selected, pc=pieceById(sel.pieceId);
+  var s1=cpuMoveScore(cpu,pc,sel.val,1), s2=cpuMoveScore(cpu,pc,sel.val,-1);
+  return s1>=s2?1:-1;
+}
+function cpuGuessChoice(cpu){
+  /* 公開ログから推測: その色のコマを落としたことがない人ほど、その色の担当かも。
+     確信が持てないときは見送ることが多い。 */
+  if(Math.random()<0.55) return null;
+  var myColor=hostSecrets.colors[cpu.id];
+  var targets=S.players.filter(function(p){return p.alive && p.id!==cpu.id;});
+  if(!targets.length) return null;
+  var best=null,bestScore=-1e9;
+  targets.forEach(function(t){
+    remainingColors().forEach(function(c){
+      if(c===myColor) return;
+      if(colorAliveCount(c)===0) return;
+      var score=Math.random()*4;
+      /* 残り少ない色は担当が守りたがるはず。あえて当てにいく */
+      score+=(3-colorAliveCount(c))*1.5;
+      if(score>bestScore){ bestScore=score; best={targetId:t.id,colorIdx:c}; }
+    });
+  });
+  return best;
+}
+function maybeCpu(){
+  clearTimeout(cpuTimer);
+  if(!me.isHost || !S || !S.started) return;
+  var actor=null, fn=null, delay=1100;
+  if(S.phase==="pick"||S.phase==="move"||S.phase==="guess"){
+    var tp=turnPlayer();
+    if(tp && (tp.bot || tp.disconnected)){
+      actor=tp;
+      if(S.phase==="pick") fn=function(){ var pc=cpuPickChoice(actor); if(pc) hostAction(actor.id,{kind:"pick",pieceId:pc.id}); };
+      else if(S.phase==="move") fn=function(){ hostAction(actor.id,{kind:"move",dir:cpuDirChoice(actor)}); };
+      else fn=function(){
+        var g=cpuGuessChoice(actor);
+        if(g) hostAction(actor.id,{kind:"guess",targetId:g.targetId,colorIdx:g.colorIdx});
+        else hostAction(actor.id,{kind:"skipGuess"});
+      };
+    }
+  } else if(S.phase==="result" && S.result){
+    var ra=playerById(S.result.actorId);
+    /* 結果は人が読むまで残す。CPU・切断中の人の番だけ自動で進める */
+    if(ra && (ra.bot || ra.disconnected)){
+      actor=ra; delay=2600;
+      fn=function(){ hostAction(actor.id,{kind:"nextResult"}); };
+    }
+  }
+  if(!fn) return;
+  var serial=S.serial;
+  cpuTimer=setTimeout(function(){ if(S && S.serial===serial) fn(); }, delay);
+}
+
+/* ================= 接続 ================= */
+function myName(){ return $("playerName").value.trim().slice(0,12) || "スイマー"; }
+function showErr(msg){ var e=$("errBox"); e.textContent=msg; e.classList.remove("hidden"); e.classList.remove("info"); }
+function showInfo(msg){ var e=$("errBox"); e.textContent=msg; e.classList.remove("hidden"); e.classList.add("info"); }
+function clearErr(){ $("errBox").classList.add("hidden"); $("errBox").classList.remove("info"); }
+function showConnErr(msg){
+  $("connBannerMsg").textContent=msg;
+  $("connBanner").classList.remove("hidden");
+  if(window.scrollTo) window.scrollTo(0,0);
+}
+function hideConnErr(){ $("connBanner").classList.add("hidden"); }
+function resetEntryButtons(){
+  $("btnEnter").disabled=false; $("btnEnter").textContent="入室する";
+  $("btnDestroy").disabled=false; $("btnDestroy").textContent="部屋を壊す";
+  $("btnDestroyYes").disabled=false;
+  $("btnSolo").disabled=false;
+  $("destroyConfirm").classList.add("hidden");
+}
+function resetToEntry(){
+  joinToken++;
+  clearTimeout(cpuTimer);
+  if(watchdog){ clearInterval(watchdog); watchdog=null; }
+  if(peer){ try{ peer.destroy(); }catch(e){} }
+  peer=null; conns={}; hostConn=null; S=null; clientIds={}; seatClientIds={};
+  hostSecrets=null; mySecretColor=null;
+  me.isHost=false; me.solo=false;
+  hideConnErr(); clearErr(); resetEntryButtons();
+  $("resultOverlay").classList.add("hidden");
+  $("entry").classList.remove("hidden");
+  $("lobby").classList.add("hidden");
+  $("game").classList.add("hidden");
+  $("chatBox").classList.add("hidden");
+}
+function peerReady(){
+  if(typeof Peer==="undefined"){
+    showErr("オンライン接続の部品を読み込めませんでした。ネット接続を確認するか、「CPUと練習する」で遊んでね。");
+    return false;
+  }
+  return true;
+}
+$("btnResetEntry").addEventListener("click", resetToEntry);
+
+var joinToken=0;
+var roomDestroying=false;
+
+function handleGuestDisconnect(peerId){
+  if(!S) return;
+  var p=playerById(peerId);
+  delete conns[peerId];
+  delete clientIds[peerId];
+  if(!p) return;
+  if(!S.started){
+    S.players=S.players.filter(function(x){return x.id!==peerId;});
+    delete seatClientIds[peerId];
+    sysMsg(p.name+" が退出した。");
+  } else if(S.phase!=="finished" && !p.bot){
+    /* 対戦中の切断はCPUが代行。席と担当色は残すので、同じ端末で入り直せば復帰できる */
+    p.disconnected=true;
+    sysMsg(p.name+" が切断したので、CPUが代行するよ。同じ端末で入り直すと席に戻れる。");
+  } else return;
+  S.serial++; broadcast(); maybeCpu();
+}
+function startWatchdog(){
+  if(watchdog) clearInterval(watchdog);
+  watchdog=setInterval(function(){
+    if(!me.isHost || !S) return;
+    Object.keys(conns).forEach(function(id){
+      if(conns[id] && conns[id].open===false) handleGuestDisconnect(id);
+    });
+    var seenClient={}, seenName={};
+    S.players.slice().forEach(function(p){
+      if(p.bot || p.disconnected) return;
+      var cid=clientIds[p.id];
+      var nm=p.name.trim().toLowerCase();
+      var dup=(cid && seenClient[cid]) || seenName[nm];
+      if(cid) seenClient[cid]=p.id;
+      seenName[nm]=p.id;
+      if(dup && p.id!==me.id && conns[p.id]){
+        try{ conns[p.id].send({type:"kicked",msg:"すでに入室しています。同じ人・同じ名前では2人入室できません。"}); }catch(e){}
+        try{ conns[p.id].close(); }catch(e){}
+        handleGuestDisconnect(p.id);
+      }
+    });
+  },4000);
+}
+function destroyRoomAsHost(ackConn){
+  if(!me.isHost || !S || roomDestroying) return;
+  roomDestroying=true;
+  Object.keys(conns).forEach(function(id){
+    try{ conns[id].send({type:"roomDestroyed",msg:"部屋が解散しました。もう一度入室すると新しい部屋ができます。"}); }catch(e){}
+  });
+  if(ackConn){ try{ ackConn.send({type:"destroyed"}); }catch(e){} }
+  setTimeout(function(){
+    roomDestroying=false;
+    resetToEntry();
+    showInfo("部屋を解散しました。もう一度入室すると新しい部屋ができます。");
+  },350);
+}
+function leaveRoom(){
+  if(me.solo){ resetToEntry(); return; }
+  if(me.isHost){ destroyRoomAsHost(null); return; }
+  if(hostConn){ try{ hostConn.send({type:"leave"}); }catch(e){} }
+  resetToEntry();
+  showInfo("部屋を出ました。");
+}
+function leaveLabel(){
+  if(me.solo) return "練習をやめる";
+  return me.isHost ? "部屋を解散して出る" : "部屋を出る";
+}
+function updateLeaveLabels(){
+  ["btnLeaveLobby","btnLeaveGame"].forEach(function(id){
+    var b=$(id);
+    if(b && !b._armedUntil) b.textContent=leaveLabel();
+  });
+}
+["btnLeaveLobby","btnLeaveGame"].forEach(function(id){
+  $(id).addEventListener("click",function(){
+    var b=$(id);
+    if(b._armedUntil && Date.now()<b._armedUntil){
+      b._armedUntil=0; leaveRoom(); return;
+    }
+    b._armedUntil=Date.now()+3000;
+    b.textContent=me.isHost && !me.solo ? "本当に解散する？ もう一度押して" : "本当に出る？ もう一度押して";
+    setTimeout(function(){ b._armedUntil=0; updateLeaveLabels(); },3100);
+  });
+});
+window.addEventListener("beforeunload",function(){
+  try{
+    if(me.isHost && S && !me.solo){
+      Object.keys(conns).forEach(function(id){
+        try{ conns[id].send({type:"roomDestroyed",msg:"部屋の主が退出したので、部屋は解散しました。もう一度入室すると新しい部屋ができます。"}); }catch(e){}
+      });
+    } else if(hostConn){ hostConn.send({type:"leave"}); }
+  }catch(e){}
+});
+
+function attachHostHandlers(hostPeer){
+  hostPeer.on("connection",function(conn){
+    conn.on("data",function(d){
+      if(!S || !me.isHost || !d) return;
+      if(d.type==="destroy"){ destroyRoomAsHost(conn); return; }
+      if(d.type==="join"){
+        var cid=String(d.clientId||"").slice(0,80);
+        var name=String(d.name||"スイマー").trim().slice(0,12) || "スイマー";
+        if(playerById(conn.peer)){
+          conns[conn.peer]=conn;
+          conn.send({type:"state",state:JSON.parse(JSON.stringify(S))});
+          sendSecretTo(conn.peer);
+          return;
+        }
+        /* 切断中の席への復帰（同じ端末） */
+        var seatId=null;
+        Object.keys(seatClientIds).forEach(function(pid){
+          if(cid && seatClientIds[pid]===cid){
+            var sp=playerById(pid);
+            if(sp && sp.disconnected) seatId=pid;
+          }
+        });
+        if(seatId){
+          var seat=playerById(seatId);
+          var oldId=seatId, newId=conn.peer;
+          seat.id=newId; seat.disconnected=false; seat.bot=false;
+          conns[newId]=conn; clientIds[newId]=cid;
+          seatClientIds[newId]=cid; delete seatClientIds[oldId];
+          if(hostSecrets && hostSecrets.colors[oldId]!=null){
+            hostSecrets.colors[newId]=hostSecrets.colors[oldId];
+            delete hostSecrets.colors[oldId];
+          }
+          if(S.result && S.result.actorId===oldId) S.result.actorId=newId;
+          S.winnerIds=S.winnerIds.map(function(id){return id===oldId?newId:id;});
+          sysMsg(seat.name+" が席に戻った。");
+          S.serial++; broadcast(); sendSecretTo(newId); maybeCpu();
+          return;
+        }
+        var dupClient=cid && Object.keys(clientIds).some(function(k){return clientIds[k]===cid;});
+        if(dupClient){
+          conn.send({type:"denied",msg:"すでに入室しています。同じ端末・同じタブからは2人入室できません。先に入った画面から遊んでね。"});
+          return;
+        }
+        var dupName=S.players.some(function(p){return !p.disconnected && p.name.trim().toLowerCase()===name.toLowerCase();});
+        if(dupName){
+          conn.send({type:"denied",msg:"同じ名前の人がすでに入室しています。名前を変えてもう一度入室してね。"});
+          return;
+        }
+        if(S.started){ conn.send({type:"denied",msg:"ゲームはすでに始まっています。終わるか部屋が解散するまで待ってね。"}); return; }
+        if(S.players.length>=6){ conn.send({type:"denied",msg:"部屋が満員です（6人まで）。"}); return; }
+        conns[conn.peer]=conn;
+        if(cid){ clientIds[conn.peer]=cid; seatClientIds[conn.peer]=cid; }
+        S.players.push(mkPlayer(conn.peer,name,false,false));
+        sysMsg(name+" が参加した。");
+        S.serial++; broadcast();
+      }
+      else if(d.type==="leave"){
+        handleGuestDisconnect(conn.peer);
+        try{ conn.close(); }catch(e){}
+      }
+      else if(d.type==="action"){
+        if(playerById(conn.peer)) hostAction(conn.peer,d.action);
+      }
+    });
+    conn.on("close",function(){ handleGuestDisconnect(conn.peer); });
+  });
+  hostPeer.on("disconnected",function(){ try{ hostPeer.reconnect(); }catch(e){} });
+  hostPeer.on("error",function(err){
+    if(S && me.isHost) showConnErr("接続でエラーが起きました（"+err.type+"）。直らないときは「最初に戻る」から入り直してね。");
+  });
+}
+
+$("btnEnter").addEventListener("click",function(){
+  clearErr(); hideConnErr();
+  if(!peerReady()) return;
+  me.name=myName(); me.solo=false; me.clientId=getClientId();
+  $("btnEnter").disabled=true; $("btnEnter").textContent="入室しています…";
+  $("btnDestroy").disabled=true; $("btnSolo").disabled=true;
+  var attempt=++joinToken;
+  var hostPeer=new Peer(ROOM_ID);
+  peer=hostPeer;
+  var settled=false;
+  function failEnter(msg){
+    if(attempt!==joinToken) return;
+    joinToken++;
+    try{ hostPeer.destroy(); }catch(e){}
+    if(peer===hostPeer) peer=null;
+    showErr(msg); resetEntryButtons();
+  }
+  hostPeer.on("open",function(id){
+    if(attempt!==joinToken) return;
+    settled=true;
+    me.id=id; me.isHost=true;
+    S=newState();
+    clientIds={}; clientIds[id]=me.clientId;
+    seatClientIds={}; seatClientIds[id]=me.clientId;
+    S.players.push(mkPlayer(id,me.name,true,false));
+    sysMsg(me.name+" が部屋を作った。友達はこのページで名前を入れて「入室する」を押してね。");
+    attachHostHandlers(hostPeer);
+    startWatchdog();
+    broadcast();
+  });
+  hostPeer.on("error",function(err){
+    if(attempt!==joinToken) return;
+    if(!settled && err.type==="unavailable-id"){
+      settled=true;
+      try{ hostPeer.destroy(); }catch(e){}
+      joinAsGuest(attempt);
+      return;
+    }
+    if(S && me.isHost){
+      showConnErr("接続でエラーが起きました（"+err.type+"）。直らないときは「最初に戻る」から入り直してね。");
+      return;
+    }
+    failEnter("入室できませんでした（"+err.type+"）。ネット接続を確認して、もう一度「入室する」を押してね。");
+  });
+  setTimeout(function(){
+    if(attempt===joinToken && !settled) failEnter("接続に時間がかかっています。もう一度「入室する」を押してね。");
+  },12000);
+});
+
+function joinAsGuest(attempt){
+  me.isHost=false;
+  var myPeer=new Peer();
+  peer=myPeer;
+  var opened=false, joined=false;
+  function failJoin(msg){
+    if(attempt!==joinToken) return;
+    joinToken++;
+    try{ myPeer.destroy(); }catch(e){}
+    if(peer===myPeer) peer=null;
+    hostConn=null;
+    showErr(msg); resetEntryButtons();
+  }
+  myPeer.on("open",function(id){
+    if(attempt!==joinToken) return;
+    me.id=id;
+    hostConn=myPeer.connect(ROOM_ID,{reliable:true});
+    hostConn.on("open",function(){
+      if(attempt!==joinToken) return;
+      opened=true;
+      hostConn.send({type:"join",name:me.name,clientId:me.clientId});
+    });
+    hostConn.on("data",function(d){
+      if(attempt!==joinToken || !d) return;
+      if(d.type==="state"){ joined=true; S=sanitizeState(d.state); render(); }
+      else if(d.type==="secret"){ mySecretColor=intIn(d.colorIdx,0,5,null); render(); }
+      else if(d.type==="denied"){ failJoin(d.msg); }
+      else if(d.type==="roomDestroyed"){
+        resetToEntry();
+        showInfo(d.msg || "部屋が解散しました。もう一度入室すると新しい部屋ができます。");
+      }
+      else if(d.type==="kicked"){ resetToEntry(); showErr(d.msg || "すでに入室しています。"); }
+    });
+    hostConn.on("close",function(){
+      if(attempt!==joinToken) return;
+      if(joined){
+        resetToEntry();
+        showInfo("部屋の主が退出したので、部屋は解散しました。もう一度入室すると新しい部屋ができます。");
+      } else {
+        failJoin("部屋との接続が切れました。もう一度「入室する」を押してね。");
+      }
+    });
+    setTimeout(function(){
+      if(attempt===joinToken && !opened) failJoin("部屋に接続できませんでした。もう一度「入室する」を押してね。");
+    },8000);
+  });
+  myPeer.on("disconnected",function(){ try{ myPeer.reconnect(); }catch(e){} });
+  myPeer.on("error",function(err){
+    if(attempt!==joinToken) return;
+    if(joined){
+      showConnErr("接続でエラーが起きました（"+err.type+"）。直らないときは「最初に戻る」から入り直してね。");
+      return;
+    }
+    failJoin(err.type==="peer-unavailable"
+      ? "部屋が見つかりませんでした（解散した直後かも）。もう一度「入室する」を押すと新しい部屋ができます。"
+      : "接続できませんでした（"+err.type+"）。もう一度「入室する」を押してね。");
+  });
+}
+
+$("btnDestroy").addEventListener("click",function(){
+  clearErr();
+  $("destroyConfirm").classList.toggle("hidden");
+});
+$("btnDestroyNo").addEventListener("click",function(){ $("destroyConfirm").classList.add("hidden"); });
+$("btnDestroyYes").addEventListener("click",function(){
+  clearErr(); hideConnErr();
+  if(!peerReady()) return;
+  $("destroyConfirm").classList.add("hidden");
+  $("btnEnter").disabled=true; $("btnSolo").disabled=true;
+  $("btnDestroy").disabled=true; $("btnDestroy").textContent="部屋を探しています…";
+  $("btnDestroyYes").disabled=true;
+  var attempt=++joinToken;
+  var tmpPeer=new Peer();
+  var done=false, opened=false;
+  function finish(msg,isErr){
+    if(done) return;
+    done=true;
+    try{ tmpPeer.destroy(); }catch(e){}
+    resetEntryButtons();
+    if(isErr) showErr(msg); else showInfo(msg);
+  }
+  tmpPeer.on("open",function(){
+    if(attempt!==joinToken){ finish("部屋を壊すのをやめました。",false); return; }
+    var conn=tmpPeer.connect(ROOM_ID,{reliable:true});
+    conn.on("open",function(){
+      opened=true;
+      conn.send({type:"destroy",clientId:getClientId()});
+    });
+    conn.on("data",function(d){
+      if(d && d.type==="destroyed") finish("部屋を壊しました。全員が最初の画面に戻ります。入室すると新しい部屋ができます。",false);
+    });
+    conn.on("close",function(){
+      if(opened) setTimeout(function(){ finish("部屋を壊しました。全員が最初の画面に戻ります。入室すると新しい部屋ができます。",false); },600);
+    });
+    setTimeout(function(){
+      if(!opened) finish("部屋はありません。入室すると新しい部屋ができます。",false);
+      else finish("部屋を壊せませんでした。もう一度試してね。",true);
+    },6000);
+  });
+  tmpPeer.on("error",function(err){
+    if(err.type==="peer-unavailable") finish("部屋はありません。入室すると新しい部屋ができます。",false);
+    else finish("部屋を確認できませんでした（"+err.type+"）。もう一度試してね。",true);
+  });
+});
+
+$("btnSolo").addEventListener("click",function(){
+  clearErr();
+  me.name=myName(); me.isHost=true; me.solo=true; me.id="solo";
+  S=newState(); clientIds={}; seatClientIds={};
+  S.players.push(mkPlayer("solo",me.name,true,false));
+  var n=parseInt($("soloCpuCount").value,10)||3;
+  for(var i=0;i<n;i++) addBot();
+  sendAction({kind:"start"});
+});
+$("btnAddCpu").addEventListener("click",function(){ sendAction({kind:"addCpu"}); });
+$("btnRemoveCpu").addEventListener("click",function(){ sendAction({kind:"removeCpu"}); });
+$("btnStart").addEventListener("click",function(){ sendAction({kind:"start"}); });
+$("btnRematch").addEventListener("click",function(){ sendAction({kind:"rematch"}); });
+$("btnToLobby").addEventListener("click",function(){ sendAction({kind:"toLobby"}); });
+$("btnResultNext").addEventListener("click",function(){ sendAction({kind:"nextResult"}); });
+
+var TAUNTS=["落とすなよ〜！","それ私のじゃないよ？","怪しい動き…","飛び込み台チャンス！","ずぶ濡れ注意💦","ハッタリだよ？"];
+TAUNTS.forEach(function(t){
+  var b=document.createElement("button");
+  b.type="button"; b.textContent=t;
+  b.addEventListener("click",function(){ sendAction({kind:"chat",text:t}); });
+  $("taunts").appendChild(b);
+});
+function sendChat(){
+  var v=$("chatInput").value.trim();
+  if(!v) return;
+  $("chatInput").value="";
+  sendAction({kind:"chat",text:v});
+}
+$("btnChat").addEventListener("click",sendChat);
+$("chatInput").addEventListener("keydown",function(e){ if(e.key==="Enter") sendChat(); });
+
+/* ================= 描画（状態から毎回描く。ホストもゲストも同じ） ================= */
+function colorChip(c){ return '<span class="chipdot" style="background:'+COLORS[c].hex+'"></span>'+COLORS[c].name; }
+function playerCardHtml(p, showTurn){
+  var tp=turnPlayer();
+  var cls="pcard"+(showTurn && tp && tp.id===p.id && S.started && S.phase!=="finished"?" turn":"")+(!p.alive?" out":"");
+  var meta=[];
+  if(p.revealedColor!=null) meta.push("担当："+colorChip(p.revealedColor));
+  else if(S.started) meta.push("担当：？？？");
+  if(S.started) meta.push(p.alive?"🏊 生き残り中":"💦 脱落");
+  if(p.disconnected) meta.push("切断中（CPU代行）");
+  return '<div class="'+cls+'"><div class="nm">'+esc(p.name)+
+    (p.id===me.id?'<span class="badge">あなた</span>':"")+
+    (p.host?'<span class="badge host">部屋の主</span>':"")+
+    (p.bot?'<span class="badge cpu">CPU</span>':"")+
+    (showTurn && tp && tp.id===p.id && S.started && S.phase!=="finished"?'<span class="badge">手番</span>':"")+
+    '</div><div class="meta">'+meta.join("<br>")+'</div></div>';
+}
+function posXY(pos){
+  var ang=(pos/SPACES)*Math.PI*2 - Math.PI/2;
+  var r=41.5;
+  return { x:50+Math.cos(ang)*r, y:50+Math.sin(ang)*r };
+}
+function renderBoard(){
+  var layer=$("boardLayer");
+  var html="";
+  var tp=turnPlayer();
+  var myTurn = S.started && tp && tp.id===me.id && tp.alive;
+  /* 移動先の目印 */
+  var dests=[];
+  if(S.phase==="move" && S.selected){
+    dests=[moveDest(S.selected.fromPos,S.selected.val,1), moveDest(S.selected.fromPos,S.selected.val,-1)];
+  }
+  for(var pos=0;pos<SPACES;pos++){
+    var xy=posXY(pos);
+    if(pos===DIVE_POS){
+      html+='<div class="spaceDot dive" style="left:'+xy.x+'%;top:'+xy.y+'%" title="飛び込み台">🛝</div>';
+      html+='<div class="diveLabel" style="left:'+xy.x+'%;top:calc('+xy.y+'% - 34px)">飛び込み台</div>';
+    } else {
+      html+='<div class="spaceDot" style="left:'+xy.x+'%;top:'+xy.y+'%"></div>';
+    }
+    if(dests.indexOf(pos)>=0){
+      html+='<div class="spaceDot dest" style="left:'+xy.x+'%;top:'+xy.y+'%"></div>';
+    }
+  }
+  S.pieces.filter(function(p){return p.alive && p.pos!=null;}).forEach(function(pc){
+    var xy=posXY(pc.pos);
+    var pickable = myTurn && S.phase==="pick" && pc.id!==S.lastMovedId;
+    var cls="piece"+(pickable?" pickable":"")+
+      (S.selected && S.selected.pieceId===pc.id?" selected":"")+
+      (S.phase==="pick" && pc.id===S.lastMovedId?" lastMoved":"");
+    var valHtml = pc.revealed && pc.val!=null
+      ? '<span class="v">'+pc.val+'</span>'
+      : '<span class="v unknown">?</span>';
+    html+='<button type="button" class="'+cls+'" data-piece="'+esc(pc.id)+'" '+(pickable?"":"disabled")+
+      ' style="left:'+xy.x+'%;top:'+xy.y+'%;background:'+COLORS[pc.colorIdx].hex+'"'+
+      ' aria-label="'+COLORS[pc.colorIdx].name+'のコマ'+(pc.revealed&&pc.val!=null?" 数字"+pc.val:"")+'">'+
+      '<span class="k">'+COLORS[pc.colorIdx].kanji+'</span>'+valHtml+'</button>';
+  });
+  layer.innerHTML=html;
+  Array.prototype.forEach.call(layer.querySelectorAll("[data-piece]"),function(b){
+    b.addEventListener("click",function(){ sendAction({kind:"pick",pieceId:b.getAttribute("data-piece")}); });
+  });
+  var fallen=18-alivePieces().length;
+  $("poolLabel").textContent = fallen? "プールに "+fallen+" 個落ちてる💦" : "まだ誰も落ちてない";
+  /* 色ごとの残り */
+  var lg="";
+  for(var c=0;c<6;c++){
+    var n=colorAliveCount(c);
+    lg+='<span class="'+(n===0?"gone":"")+'">'+colorChip(c)+" 残り "+n+"</span>";
+  }
+  $("legend").innerHTML=lg;
+}
+function dirPreview(dir){
+  var sel=S.selected;
+  var dest=moveDest(sel.fromPos,sel.val,dir);
+  var victim=S.pieces.filter(function(p){return p.alive && p.pos===dest && p.id!==sel.pieceId;})[0];
+  var crossed=crossesDive(sel.fromPos,sel.val,dir);
+  var txt=victim ? COLORS[victim.colorIdx].name+"のコマを突き落とす！💦" : "誰もいないマスに止まる";
+  if(dest===DIVE_POS) txt+="／飛び込み台に止まる🛝";
+  else if(crossed) txt+="／飛び込み台を通過🛝";
+  if(crossed) txt+="→推理チャンス";
+  return txt;
+}
+function renderActions(){
+  var box=$("actionBox");
+  var tp=turnPlayer();
+  var myTurn = tp && tp.id===me.id;
+  var html="";
+  if(S.phase==="pick" && myTurn){
+    html='<p class="subBanner" style="margin:0">動かすコマをタップしてね。裏の数字（1〜3）だけ左右どちらかへ動くよ。'+
+      (S.lastMovedId?" グレーになっている直前のコマは選べない。":"")+'</p>';
+  } else if(S.phase==="move" && S.selected){
+    if(myTurn){
+      html='<div class="dirGrid">'+
+        '<button type="button" class="btn blue dirBtn" id="btnDirCw"><span class="t">時計回り ↻ '+S.selected.val+'マス</span><span class="d">'+esc(dirPreview(1))+'</span></button>'+
+        '<button type="button" class="btn blue dirBtn" id="btnDirCcw"><span class="t">↺ 反時計回り '+S.selected.val+'マス</span><span class="d">'+esc(dirPreview(-1))+'</span></button>'+
+        '</div>';
+    } else {
+      html='<p class="subBanner" style="margin:0">'+esc(tp?tp.name:"")+' が方向を選んでいる…</p>';
+    }
+  } else if(S.phase==="guess"){
+    if(myTurn){
+      var targets=S.players.filter(function(p){return p.alive && p.id!==me.id;});
+      html='<p class="subBanner">🛝 推理チャンス！ 誰の色を当てる？ 当たれば相手が脱落、外れたら自分が脱落。見送ってもOK。</p>';
+      html+='<label class="fld">相手を選ぶ</label><div class="pickGrid" id="guessTargets">';
+      targets.forEach(function(p){
+        html+='<button type="button" class="btn pickBtn'+(guessSel.targetId===p.id?" sel":"")+'" data-target="'+esc(p.id)+'">'+esc(p.name)+'</button>';
+      });
+      html+='</div><label class="fld">その人の色は？</label><div class="pickGrid" id="guessColors">';
+      for(var c=0;c<6;c++){
+        var gone=colorAliveCount(c)===0;
+        var mine=mySecretColor===c;
+        html+='<button type="button" class="btn pickBtn'+(guessSel.colorIdx===c?" sel":"")+'" data-color="'+c+'"'+
+          ((gone||mine)?" disabled":"")+'>'+colorChip(c)+(mine?"（自分）":gone?"（全滅）":"")+'</button>';
+      }
+      html+='</div><div class="row">'+
+        '<button type="button" class="btn primary grow" id="btnGuess" '+
+          ((guessSel.targetId && guessSel.colorIdx!=null)?"":"disabled")+'>宣言する！</button>'+
+        '<button type="button" class="btn grow" id="btnSkipGuess">見送る</button></div>';
+    } else {
+      html='<p class="subBanner" style="margin:0">🛝 '+esc(tp?tp.name:"")+' が推理するか考えている…</p>';
+    }
+  } else if(S.phase==="finished"){
+    var w=S.winnerIds.map(function(id){var p=playerById(id);return p?p.name:"";}).filter(Boolean);
+    html='<p class="turnBanner">'+(S.draw?(w.length?"🤝 引き分け！":"💦 全員ずぶ濡れ…"):"🏆 "+esc(w.join("・"))+" の勝ち！")+'</p>'+
+      '<p class="subBanner">'+esc(S.endReason)+'</p>'+
+      (me.isHost?'<p class="subBanner">下の「もう一回遊ぶ」か「ロビーに戻る」を押してね。</p>'
+                :'<p class="subBanner">部屋の主が次の操作をするのを待ってね。</p>');
+  }
+  box.innerHTML=html;
+  var cw=$("btnDirCw"), ccw=$("btnDirCcw");
+  if(cw) cw.addEventListener("click",function(){ sendAction({kind:"move",dir:1}); });
+  if(ccw) ccw.addEventListener("click",function(){ sendAction({kind:"move",dir:-1}); });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-target]"),function(b){
+    b.addEventListener("click",function(){ guessSel.targetId=b.getAttribute("data-target"); render(); });
+  });
+  Array.prototype.forEach.call(box.querySelectorAll("[data-color]"),function(b){
+    b.addEventListener("click",function(){ guessSel.colorIdx=parseInt(b.getAttribute("data-color"),10); render(); });
+  });
+  var bg=$("btnGuess"), bs=$("btnSkipGuess");
+  if(bg) bg.addEventListener("click",function(){
+    if(guessSel.targetId && guessSel.colorIdx!=null)
+      sendAction({kind:"guess",targetId:guessSel.targetId,colorIdx:guessSel.colorIdx});
+  });
+  if(bs) bs.addEventListener("click",function(){ sendAction({kind:"skipGuess"}); });
+}
+function renderResult(){
+  var ov=$("resultOverlay");
+  if(!S || S.phase!=="result" || !S.result){ ov.classList.add("hidden"); return; }
+  var r=S.result;
+  $("resultCard").className="resultCard"+(r.tone?" "+r.tone:"");
+  $("resultEmoji").textContent=r.emoji;
+  var t=$("resultTitle");
+  t.textContent=r.title;
+  t.className="resultTitle"+(r.tone?" "+r.tone:"");
+  var vs=$("resultVs");
+  if(r.vs && r.vs.length){
+    vs.classList.remove("hidden");
+    vs.innerHTML=r.vs.map(function(v){
+      return '<div class="vsCell"><div class="lab">'+esc(v.lab)+'</div><div class="val">'+esc(v.val)+'</div></div>';
+    }).join("");
+  } else { vs.classList.add("hidden"); vs.innerHTML=""; }
+  $("resultLines").innerHTML=r.lines.map(function(l){return esc(l);}).join("<br>");
+  var actor=playerById(r.actorId);
+  var canNext = r.actorId===me.id || me.isHost;
+  var btn=$("btnResultNext");
+  btn.textContent=r.nextLabel;
+  btn.disabled=!canNext;
+  btn.classList.toggle("hidden",!canNext);
+  $("resultWait").textContent=canNext ? "" :
+    ((actor?actor.name:"手番の人")+" が「"+r.nextLabel+"」を押すまで表示されるよ。");
+  ov.classList.remove("hidden");
+}
+function renderChat(){
+  var log=$("chatLog");
+  var atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<60;
+  log.innerHTML=S.chat.map(function(m){
+    return m.sys
+      ? '<div class="m sys">'+esc(m.text)+'</div>'
+      : '<div class="m"><span class="who">'+esc(m.name)+'：</span>'+esc(m.text)+'</div>';
+  }).join("");
+  if(atBottom) log.scrollTop=log.scrollHeight;
+}
+function render(){
+  if(!S) return;
+  updateLeaveLabels();
+  $("entry").classList.add("hidden");
+  $("chatBox").classList.remove("hidden");
+  if(!S.started){
+    $("lobby").classList.remove("hidden");
+    $("game").classList.add("hidden");
+    $("resultOverlay").classList.add("hidden");
+    $("lobbyPlayers").innerHTML=S.players.map(function(p){return playerCardHtml(p,false);}).join("");
+    $("lobbyNote").textContent = me.isHost
+      ? "友達はこのページで名前を入れて「入室する」を押すだけ。2〜6人で開始できるよ（CPUを足してもOK）。現在 "+S.players.length+" 人。"
+      : "部屋の主が開始するのを待ってね。現在 "+S.players.length+" 人。";
+    $("lobbyHostBtns").classList.toggle("hidden",!me.isHost);
+    $("btnAddCpu").disabled=S.players.length>=6;
+    $("btnRemoveCpu").disabled=!S.players.some(function(p){return p.bot;});
+    var st=$("btnStart");
+    st.classList.toggle("hidden",!me.isHost);
+    st.disabled=S.players.length<2;
+    st.textContent=S.players.length<2 ? "あと1人必要（CPUを足してもOK）" : "ゲーム開始！（"+S.players.length+"人）";
+  } else {
+    $("lobby").classList.add("hidden");
+    $("game").classList.remove("hidden");
+    /* 自分の担当色（本人だけ） */
+    var sb=$("secretBox");
+    if(mySecretColor!=null){
+      sb.classList.remove("hidden");
+      sb.innerHTML='<div class="bigdot" style="background:'+COLORS[mySecretColor].hex+'">'+COLORS[mySecretColor].kanji+'</div>'+
+        '<div>あなたの担当色は <b>'+COLORS[mySecretColor].name+'</b>（残り '+colorAliveCount(mySecretColor)+' 個）<br>'+
+        '<span class="note">他の人には秘密！ '+COLORS[mySecretColor].name+'のコマが全部落ちたら脱落だよ。</span></div>';
+    } else sb.classList.add("hidden");
+    var tp=turnPlayer();
+    var banner="", sub="";
+    if(S.phase==="finished"){
+      banner="🏁 ゲーム終了";
+      sub=S.endReason;
+    } else if(tp){
+      var mine=tp.id===me.id;
+      if(S.phase==="pick"){
+        banner=mine?"🏊 あなたの番！ コマを選んでね":"🏊 "+tp.name+" の番";
+        sub=mine?"好きなコマをタップ。裏の数字だけ左右どちらかへ動かして、止まった先のコマを突き落とそう。"
+                :tp.name+" がコマを選んでいる…";
+      } else if(S.phase==="move" && S.selected){
+        banner=(mine?"あなた":tp.name)+" は "+COLORS[S.selected.colorIdx].name+"のコマ（数字"+S.selected.val+"）を選んだ！";
+        sub=mine?"どちらの方向へ "+S.selected.val+" マス動かす？":tp.name+" が方向を選んでいる…";
+      } else if(S.phase==="guess"){
+        banner="🛝 推理チャンス！";
+        sub=mine?"飛び込み台を通った！ 誰かの色を当てれば一発脱落、外れたら自分が脱落。"
+                :tp.name+" が飛び込み台を通った。推理するか考えている…";
+      } else if(S.phase==="result"){
+        banner="💦 結果発表";
+        sub="みんなで確認してね。";
+      }
+    }
+    $("turnBanner").textContent=banner;
+    $("subBanner").textContent=sub;
+    var lm=$("lastMove");
+    if(S.lastMove){ lm.classList.remove("hidden"); lm.textContent=S.lastMove; }
+    else lm.classList.add("hidden");
+    renderBoard();
+    renderActions();
+    $("gamePlayers").innerHTML=S.players.map(function(p){return playerCardHtml(p,true);}).join("");
+    $("btnRematch").classList.toggle("hidden",!(me.isHost && S.phase==="finished"));
+    $("btnToLobby").classList.toggle("hidden",!(me.isHost && S.phase==="finished"));
+  }
+  renderResult();
+  renderChat();
+}
+</script>
+
+<script>
+// arena-guard: 本名ガード（名前欄の値が漢字の姓名の形なら「テレみ」に置き換える）
+(function(){
+  var NAME_RE = /^[\u4e00-\u9fa5]{2,4}[\s\u3000][\u4e00-\u9fa5]{1,4}$|^[\u4e00-\u9fa5]{2}[\u4e00-\u9fa5]{2}$/;
+  function guardName(v){
+    v = (v || "").trim();
+    if (!v) return v;
+    if (v === "テレみ") return v;
+    if (NAME_RE.test(v) && !/[ぁ-んァ-ヶーa-zA-Z0-9]/.test(v)) return "テレみ";
+    return v;
+  }
+  function hook(){
+    document.querySelectorAll('input[type="text"], input:not([type])').forEach(function(inp){
+      if (inp.dataset.arenaGuard) return;
+      inp.dataset.arenaGuard = "1";
+      inp.addEventListener("change", function(){
+        var g = guardName(inp.value);
+        if (g !== inp.value) { inp.value = g; inp.dispatchEvent(new Event("input", {bubbles:true})); }
+      });
+    });
+  }
+  hook();
+  new MutationObserver(hook).observe(document.documentElement, {childList:true, subtree:true});
+})();
+</script>
+<div style="text-align:center;padding:12px;font-size:12px;opacity:.75">テレみゲームアリーナ｜https://teremivt.github.io/</div></body>
+</html>
